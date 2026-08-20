@@ -55,6 +55,41 @@
                     </div>
                 </form>
                 <div class="h-px mx-2.5 w-full bg-gray-200 dark:bg-gray-800"></div>
+                <details class="group mx-2 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+                    <summary class="flex cursor-pointer items-center justify-between p-4 group-open:bg-gray-50 group-open:dark:bg-white/[0.03]">
+                        <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">Role Availability Statistics</h2>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-500 duration-200 ease-linear group-open:rotate-180 group-open:text-gray-800 dark:bg-white/[0.03] dark:text-gray-400 group-open:dark:text-white/90">
+                            <svg class="stroke-current" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M5.75 8.875L12 15.125L18.25 8.875" stroke="" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </span>
+                    </summary>
+                    <div class="overflow-x-auto p-4 pt-0">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-50 text-left dark:bg-white/[0.03]">
+                                    <th class="p-2 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No</th>
+                                    <th class="p-2 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
+                                    <th class="p-2 border border-gray-100 text-center dark:border-white/[0.05] dark:text-gray-300">Available</th>
+                                    <th class="p-2 border border-gray-100 text-center dark:border-white/[0.05] dark:text-gray-300">Not Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(statistic, statisticIndex) in roleAvailabilityStatistics" :key="statistic.role" class="border-t border-gray-100 dark:border-white/[0.05]">
+                                    <td class="p-2 border border-gray-100 text-gray-700 dark:border-white/[0.05] dark:text-white">{{ statisticIndex + 1 }}</td>
+                                    <td class="p-2 border border-gray-100 font-medium text-gray-700 dark:border-white/[0.05] dark:text-white">{{ statistic.role }}</td>
+                                    <td class="p-2 border border-gray-100 text-center font-semibold text-green-600 dark:border-white/[0.05] dark:text-green-400">{{ statistic.available }}</td>
+                                    <td class="p-2 border border-gray-100 text-center font-semibold text-red-600 dark:border-white/[0.05] dark:text-red-400">{{ statistic.notAvailable }}</td>
+                                </tr>
+                                <tr v-if="roleAvailabilityStatistics.length === 0">
+                                    <td colspan="4" class="p-3 border border-gray-100 text-center text-gray-500 dark:border-white/[0.05] dark:text-gray-400">
+                                        No member statistics found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
                 <template v-for="teamAvailable in sortedTeamAvailables" :key="teamAvailable.id">
                     <details class="group overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] mx-2">
                         <summary
@@ -226,6 +261,35 @@ export default {
         }
     },
     computed: {
+        roleAvailabilityStatistics() {
+            const statistics = new Map();
+
+            (this.teamAvailables ?? []).forEach(teamAvailable => {
+                (teamAvailable.members ?? []).forEach(member => {
+                    const role = member.role?.trim() || 'Not Assigned';
+                    const roleKey = role.toLocaleUpperCase();
+
+                    if (!statistics.has(roleKey)) {
+                        statistics.set(roleKey, {
+                            role,
+                            available: 0,
+                            notAvailable: 0,
+                        });
+                    }
+
+                    const roleStatistic = statistics.get(roleKey);
+                    if (member.is_available) {
+                        roleStatistic.available += 1;
+                    } else {
+                        roleStatistic.notAvailable += 1;
+                    }
+                });
+            });
+
+            return [...statistics.values()].sort((firstRole, secondRole) =>
+                firstRole.role.localeCompare(secondRole.role)
+            );
+        },
         sortedTeamAvailables() {
             return [...(this.teamAvailables ?? [])].sort((firstTeam, secondTeam) => {
                 const firstIsFullyAvailable = this.isFullTeamAvailable(firstTeam.members);
