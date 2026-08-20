@@ -55,10 +55,23 @@
                     </div>
                 </form>
                 <div class="h-px mx-2.5 w-full bg-gray-200 dark:bg-gray-800"></div>
-                <template v-for="(teamAvailable, index) in teamAvailables" :key="index">
+                <template v-for="teamAvailable in sortedTeamAvailables" :key="teamAvailable.id">
                     <details class="group overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] mx-2">
-                        <summary class="group-open:bg-gray-50 group-open:dark:bg-white/[0.03] flex items-center justify-between p-3 cursor-pointer">
+                        <summary
+                            class="flex items-center justify-between p-3 cursor-pointer"
+                            :class="isFullTeamAvailable(teamAvailable.members)
+                                ? 'bg-green-100 group-open:bg-green-100 dark:bg-green-500/15 group-open:dark:bg-green-500/15'
+                                : 'group-open:bg-gray-50 group-open:dark:bg-white/[0.03]'"
+                        >
                             <h4 class="text-lg font-medium text-gray-800 dark:text-white/90">{{ teamAvailable.team.name }} - {{ formatDate(teamAvailable.date) }}</h4>
+                            <p
+                                class="mx-4 rounded-lg px-4 py-2 text-base font-semibold"
+                                :class="isFullTeamAvailable(teamAvailable.members)
+                                    ? 'bg-green-200 text-green-700 dark:bg-green-500/20 dark:text-green-400'
+                                    : 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'"
+                            >
+                                Not Available Members: {{ notAvailableMemberCount(teamAvailable.members) }}
+                            </p>
                             <div class="w-50 flex justify-between items-center">
                                 <p class="text-lg font-medium text-gray-800 dark:text-white/90">Leader: {{ teamAvailable.team.user.name }}</p>
                                 <span class="group flex h-12 w-full max-w-12 items-center justify-center rounded-full bg-gray-100 duration-200 ease-linear dark:bg-white/[0.03] text-gray-500 dark:text-gray-400 group-open:text-gray-800 group-open:dark:text-white/90 group-open:rotate-180">
@@ -69,44 +82,51 @@
                             </div>
                         </summary>
                         <div class="py-2 gap-y-2 flex flex-wrap dark:border-gray-800 m-2 grid grid-cols-12 gap-4">
-                            <div class="col-span-4">
-                                <h2 class="text-xl mx-2.5 font-semibold text-gray-800 dark:text-white/90 w-full my-2">Team Members</h2>
-                                <table class="min-w-full">
-                                    <thead>
-                                        <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
-                                            <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No</th>
-                                            <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Name</th>
-                                            <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
-                                            <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Available</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(member, index) in teamAvailable.members" class="border-t border-gray-100 dark:border-white/[0.05]">
-                                            <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                                <p class="text-gray-700 dark:text-white">
-                                                    {{ index + 1 }}
-                                                </p>
-                                            </td>
-                                            <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                                <p class="text-gray-700 dark:text-white">
-                                                    {{ member.name }}
-                                                </p>
-                                            </td>
-                                            <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                                <p class="text-gray-700 dark:text-white">
-                                                    {{ member.role }}
-                                                </p>
-                                            </td>
-                                            <td class="p-1 border border-gray-100 dark:border-white/[0.05]" :class="{ 'bg-red-500 text-white': !member.is_available }">
-                                                <p class="text-gray-700 dark:text-white">
-                                                    {{ member.is_available ? 'Yes' : 'No' }}
-                                                </p>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            <div class="col-span-12 grid grid-cols-1 gap-4 xl:grid-cols-2">
+                                <div v-for="group in memberGroups(teamAvailable.members)" :key="group.label">
+                                    <h2 class="text-xl mx-2.5 font-semibold text-gray-800 dark:text-white/90 w-full my-2">{{ group.title }}</h2>
+                                    <table class="min-w-full">
+                                        <thead>
+                                            <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
+                                                <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No</th>
+                                                <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Name</th>
+                                                <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
+                                                <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Available</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(member, memberIndex) in group.members" :key="member.id ?? `${group.label}-${memberIndex}`" class="border-t border-gray-100 dark:border-white/[0.05]">
+                                                <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
+                                                    <p class="text-gray-700 dark:text-white">
+                                                        {{ memberIndex + 1 }}
+                                                    </p>
+                                                </td>
+                                                <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
+                                                    <p class="text-gray-700 dark:text-white">
+                                                        {{ member.name }}
+                                                    </p>
+                                                </td>
+                                                <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
+                                                    <p class="text-gray-700 dark:text-white">
+                                                        {{ member.role }}
+                                                    </p>
+                                                </td>
+                                                <td class="p-1 border border-gray-100 dark:border-white/[0.05]" :class="{ 'bg-red-500 text-white': !member.is_available }">
+                                                    <p class="text-gray-700 dark:text-white">
+                                                        {{ group.label }}
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="group.members.length === 0">
+                                                <td colspan="4" class="p-3 border border-gray-100 text-center text-gray-500 dark:border-white/[0.05] dark:text-gray-400">
+                                                    No members found
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                            <div class="col-span-8" v-if="teamAvailable?.spots?.length > 0">
+                            <div class="col-span-12" v-if="teamAvailable?.spots?.length > 0">
                                 <h2 class="text-xl mx-2.5 font-semibold text-gray-800 dark:text-white/90 w-full my-2">Spots</h2>
                                 <table class="min-w-full">
                                     <thead>
@@ -206,9 +226,41 @@ export default {
         }
     },
     computed: {
+        sortedTeamAvailables() {
+            return [...(this.teamAvailables ?? [])].sort((firstTeam, secondTeam) => {
+                const firstIsFullyAvailable = this.isFullTeamAvailable(firstTeam.members);
+                const secondIsFullyAvailable = this.isFullTeamAvailable(secondTeam.members);
 
+                if (firstIsFullyAvailable !== secondIsFullyAvailable) {
+                    return firstIsFullyAvailable ? 1 : -1;
+                }
+
+                return this.notAvailableMemberCount(firstTeam.members)
+                    - this.notAvailableMemberCount(secondTeam.members);
+            });
+        },
     },
     methods: {
+        isFullTeamAvailable(members = []) {
+            return members.length > 0 && members.every(member => member.is_available);
+        },
+        notAvailableMemberCount(members = []) {
+            return members.filter(member => !member.is_available).length;
+        },
+        memberGroups(members = []) {
+            return [
+                {
+                    title: 'Available Members (Yes)',
+                    label: 'Yes',
+                    members: members.filter(member => member.is_available),
+                },
+                {
+                    title: 'Unavailable Members (No)',
+                    label: 'No',
+                    members: members.filter(member => !member.is_available),
+                },
+            ];
+        },
         search() {
             let url = route('teamReport');
             this.form.errors = {},
