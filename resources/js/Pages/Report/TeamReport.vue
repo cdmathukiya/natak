@@ -105,7 +105,9 @@
                                     ? 'bg-green-200 text-green-700 dark:bg-green-500/20 dark:text-green-400'
                                     : 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'"
                             >
-                                Not Available Members: {{ notAvailableMemberCount(teamAvailable.members) }}
+                                {{ isFullTeamAvailable(teamAvailable.members)
+                                    ? 'Full Team Available'
+                                    : `Not Available Members: ${notAvailableMemberCount(teamAvailable.members)}` }}
                             </p>
                             <div class="w-50 flex justify-between items-center">
                                 <p class="text-lg font-medium text-gray-800 dark:text-white/90">Leader: {{ teamAvailable.team.user.name }}</p>
