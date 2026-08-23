@@ -44,10 +44,10 @@
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2" v-if="team?.user">
                             <h4 class="mb-2 text-center text-lg font-semibold text-gray-800 xl:text-left dark:text-white/90">
-                                Name: {{ team?.user?.name }}
+                                Coordinator Name: {{ team?.user?.name }}
                             </h4>
                             <h4 class="mb-2 text-center text-lg font-semibold text-gray-800 xl:text-left dark:text-white/90">
-                                Phone: {{ team?.user?.phone }}
+                                Coordinator Phone: {{ team?.user?.phone }}
                             </h4>
                         </div>
                         <div class="h-px mx-2.5 w-full bg-gray-200 dark:bg-gray-800"></div>

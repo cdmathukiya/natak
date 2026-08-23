@@ -1,5 +1,5 @@
 <template>
-    <Head title="User Create" />
+    <Head title="Spots Report" />
     <Breadcrum :breadcrum="breadcrum" />
     <div class="flex lg:flex-nowrap flex-wrap gap-5">
         <div class="w-full">
@@ -182,7 +182,7 @@ export default {
     data() {
         return {
             breadcrum: {
-                currentPage: 'User',
+                currentPage: 'Spots Report',
                 previousPage: 'Dashboard',
                 previousPageUrl: route('dashboard')
             },

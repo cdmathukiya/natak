@@ -1,5 +1,5 @@
 <template>
-    <Head title="User Create" />
+    <Head :title="userData?.id ? 'Edit Coordinator' : 'Create Coordinator'" />
     <Breadcrum :breadcrum="breadcrum" />
     <div class="flex lg:flex-nowrap flex-wrap gap-5">
         <div class="w-full">
@@ -8,18 +8,18 @@
                     <div class="flex flex-wrap gap-y-3">
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="name" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Name<span class="text-error-500">*</span>
+                                Coordinator Name<span class="text-error-500">*</span>
                             </label>
-                            <input type="text" id="name" v-model="form.name" placeholder="Enter name" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                            <input type="text" id="name" v-model="form.name" placeholder="Enter coordinator name" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                             <p v-if="form.errors?.name" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.name }}
                             </p>
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="email" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Email<span class="text-error-500">*</span>
+                                Email Address<span class="text-error-500">*</span>
                             </label>
-                            <input type="email" id="email" v-model="form.email" placeholder="Enter email" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                            <input type="email" id="email" v-model="form.email" placeholder="Enter coordinator email address" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                             <p v-if="form.errors?.email" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.email }}
                             </p>
@@ -28,25 +28,25 @@
                             <label for="password" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                 Password<span class="text-error-500">*</span>
                             </label>
-                            <input type="password" id="password" v-model="form.password" placeholder="Enter password" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" autocomplete="false">
+                            <input type="password" id="password" v-model="form.password" placeholder="Enter coordinator password" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800" autocomplete="new-password">
                             <p v-if="form.errors?.password" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.password }}
                             </p>
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="phone" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Phone
+                                Phone Number
                             </label>
-                            <input type="text" id="phone" v-model="form.phone" placeholder="Enter phone" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                            <input type="text" id="phone" v-model="form.phone" placeholder="Enter coordinator phone number" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                             <p v-if="form.errors?.phone" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.phone }}
                             </p>
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="address" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Address
+                                Coordinator Address
                             </label>
-                            <textarea v-model="form.address" id="address" placeholder="Address" rows="4" class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"></textarea>
+                            <textarea v-model="form.address" id="address" placeholder="Enter coordinator address" rows="4" class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"></textarea>
                             <p v-if="form.errors?.address" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.address }}
                             </p>
@@ -93,7 +93,7 @@ export default {
     data() {
         return {
             breadcrum: {
-                currentPage: 'User',
+                currentPage: this.userData?.id ? 'Edit Coordinator' : 'Create Coordinator',
                 previousPage: 'Dashboard',
                 previousPageUrl: route('dashboard')
             },

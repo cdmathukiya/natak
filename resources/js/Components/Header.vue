@@ -49,7 +49,7 @@
                 <div class="relative" ref="userDropDownOpenRef">
                     <a @click.stop="userDropDownOpen = !userDropDownOpen" href="#" class="flex items-center text-gray-700 dark:text-gray-400">
                         <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
-                            <img src="../../images/user/owner.jpg" alt="User" />
+                            <img src="../../images/user/owner.jpg" alt="Coordinator profile" />
                         </span>
                         <span class="text-theme-sm mr-1 block font-medium"> {{ auth?.user?.name }} </span>
                         <svg :class="userDropDownOpen && 'rotate-180'" class="stroke-gray-500 dark:stroke-gray-400" width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">

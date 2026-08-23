@@ -14,7 +14,7 @@
 
         <div class="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
             <!-- Sidebar Menu -->
-            <nav>
+            <nav @click="closeMobileSidebar">
                 <!-- Menu Group -->
                 <div>
                     <h3 class="mb-4 text-xs uppercase leading-[20px] text-gray-400">
@@ -47,7 +47,7 @@
                                 <Link :href="route('users')" class="menu-item group" :class="isActiveRoute(route('users')) ? 'menu-item-active' : 'menu-item-inactive'">
                                     <i class="fa-solid fa-users text-xl"></i>
                                     <span class="menu-item-text" :class="sidebarToggle ? 'lg:hidden' : ''">
-                                        Users
+                                        Coordinators
                                     </span>
                                 </Link>
                             </li>
@@ -115,6 +115,7 @@
 <script>
 import { Link, usePage } from '@inertiajs/vue3';
 export default {
+    emits: ['close-sidebar'],
     props: {
         sidebarToggle: Boolean,
     },
@@ -132,6 +133,11 @@ export default {
         }
     },
     methods: {
+        closeMobileSidebar(event) {
+            if (event.target.closest('a') && window.matchMedia('(max-width: 1023px)').matches) {
+                this.$emit('close-sidebar');
+            }
+        },
         isActiveRoute(url) {
             if(!url) {
                 return false;

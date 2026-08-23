@@ -138,7 +138,7 @@ export default {
             columns: [
                 { key: 'id', label: 'Id' },
                 { key: 'name', label: 'Name' },
-                { key: 'user_id', label: 'User' },
+                { key: 'user_id', label: 'Coordinator' },
                 { key: 'kendra', label: 'Kendra' },
                 { key: 'Action', label: 'Action' },
             ],

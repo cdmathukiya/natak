@@ -50,7 +50,7 @@ class UserController extends Controller
 
         User::create($inputs);
 
-        return redirect()->route('users')->with('success', 'User Created Successfully');
+        return redirect()->route('users')->with('success', 'Coordinator created successfully.');
     }
 
     public function edit(User $user): Response
@@ -72,23 +72,23 @@ class UserController extends Controller
 
         $user->update($inputs);
 
-        return redirect()->route('users')->with('success', 'User Created Successfully');
+        return redirect()->route('users')->with('success', 'Coordinator updated successfully.');
     }
 
     public function delete(User $user): RedirectResponse
     {
         $user->load('team');
         if ($user->team) {
-            return redirect()->back()->with('error', 'User is assigned to a team and cannot be deleted.');
+            return redirect()->back()->with('error', 'Coordinator is assigned to a team and cannot be deleted.');
         }
         try {
             if ($user->delete()) {
-                return redirect()->back()->with('success', 'User Deleted Succefully');
+                return redirect()->back()->with('success', 'Coordinator deleted successfully.');
             }
         } catch (\Exception $e) {
             $message = 'Something went wrong';
             if ($e->getCode() == 23000) {
-                $message = 'User associated with other records cannot be deleted';
+                $message = 'Coordinator associated with other records cannot be deleted.';
             } else {
                 Log::error('User error:'.$e->getMessage());
             }

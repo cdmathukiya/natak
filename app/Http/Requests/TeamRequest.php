@@ -46,7 +46,7 @@ class TeamRequest extends FormRequest
     public function messages()
     {
         return [
-            'user_id.unique' => 'User already assigned to other team.',
+            'user_id.unique' => 'Coordinator is already assigned to another team.',
         ];
     }
 }

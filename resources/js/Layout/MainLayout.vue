@@ -1,7 +1,7 @@
 <template>
     <!-- ===== Page Wrapper Start ===== -->
     <div class="flex h-screen overflow-hidden">
-        <Sidebar :sidebarToggle="sidebarToggle" />
+        <Sidebar :sidebarToggle="sidebarToggle" @close-sidebar="sidebarToggle = false" />
         <!-- ===== Content Area Start ===== -->
         <div class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto">
             <!-- Small Device Overlay Start -->

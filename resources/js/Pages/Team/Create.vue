@@ -8,29 +8,29 @@
                     <div class="flex flex-wrap gap-y-3">
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="name" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Name<span class="text-error-500">*</span>
+                                Team Name<span class="text-error-500">*</span>
                             </label>
-                            <input type="text" id="name" v-model="form.name" placeholder="Enter name" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                            <input type="text" id="name" v-model="form.name" placeholder="Enter team name" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                             <p v-if="form.errors?.name" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.name }}
                             </p>
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="kendra" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Kendra<span class="text-error-500">*</span>
+                                Kendra Name<span class="text-error-500">*</span>
                             </label>
-                            <input type="text" id="kendra" v-model="form.kendra" placeholder="Enter kendra" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
+                            <input type="text" id="kendra" v-model="form.kendra" placeholder="Enter kendra name" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
                             <p v-if="form.errors?.kendra" class="text-theme-xs text-error-500 mt-1.5">
                                 {{ form.errors.kendra }}
                             </p>
                         </div>
                         <div class="w-full px-2.5 xl:w-1/2">
                             <label for="user_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Select User<span class="text-error-500">*</span>
+                                Assigned Coordinator<span class="text-error-500">*</span>
                             </label>
                             <div class="relative z-20 bg-transparent">
                                 <select v-model="form.user_id" id="user_id" class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
-                                    <option value="">Select</option>
+                                    <option value="">Select a coordinator</option>
                                     <option v-if="team?.user_id" :value="team?.user_id" selected>{{ team?.user.name }}</option>
                                     <option v-for="(value, key) in users" :value="key">{{ value }}</option>
                                 </select>

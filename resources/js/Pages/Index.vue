@@ -13,7 +13,7 @@
                     </div>
                     <div class="mt-5 flex items-end justify-between">
                         <div>
-                            <span class="text-sm text-gray-500 dark:text-gray-400">Users</span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">Coordinators</span>
                             <h4 class="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
                                 {{usersCount}}
                             </h4>
@@ -88,7 +88,7 @@
                     </div>
                     <div class="w-full px-2.5 xl:w-1/3" v-if="team?.user">
                         <h4 class="mb-2 text-center text-lg font-semibold text-gray-500 xl:text-left dark:text-white/70">
-                            Name: <span class="text-gray-800 dark:text-white/90">{{ team?.user?.name }}</span>
+                            Coordinator: <span class="text-gray-800 dark:text-white/90">{{ team?.user?.name }}</span>
                         </h4>
                     </div>
                 </div>
