@@ -32,20 +32,24 @@ class TeamAvailableController extends Controller
             $query->whereRelation('team.user', 'id', '=', $user->id);
         }
 
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereRelation('team', 'name', 'LIKE', "%$search%");
-            if (preg_match('/^\d{1,2}\/\d{1,2}\/\d{4}$/', $search)) {
-                $date = Carbon::createFromFormat('d/m/Y', $search)->format('Y-m-d');
-                $query->orWhereDate('date', $date);
-            } elseif (preg_match('/^\d{1,2}\/\d{1,2}$/', $search)) {
-                $date = Carbon::createFromFormat('d/m', $search);
-                $query->orWhereMonth('date', $date->format('m'))
-                    ->orWhereDay('date', $date->format('d'));
-            } elseif (preg_match('/^\d{1,2}$/', $search)) {
-                $date = Carbon::createFromFormat('d', $search);
-                $query->orWhereDay('date', $date);
-            }
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->whereRelation('team', 'name', 'LIKE', "%$search%");
+                if (preg_match('/^\d{1,2}\/\d{1,2}\/\d{4}$/', $search)) {
+                    $date = Carbon::createFromFormat('d/m/Y', $search)->format('Y-m-d');
+                    $searchQuery->orWhereDate('date', $date);
+                } elseif (preg_match('/^\d{1,2}\/\d{1,2}$/', $search)) {
+                    $date = Carbon::createFromFormat('d/m', $search);
+                    $searchQuery->orWhere(function ($dateQuery) use ($date) {
+                        $dateQuery->whereMonth('date', $date->format('m'))
+                            ->whereDay('date', $date->format('d'));
+                    });
+                } elseif (preg_match('/^\d{1,2}$/', $search)) {
+                    $date = Carbon::createFromFormat('d', $search);
+                    $searchQuery->orWhereDay('date', $date);
+                }
+            });
         }
 
         $teamAvailables = $query->latest()->paginate(25)->withQueryString();
@@ -60,23 +64,43 @@ class TeamAvailableController extends Controller
     {
         $user = Auth::user();
 
-        $teams = Team::query();
         if (! $user->isAdmin()) {
-            $teams->whereRelation('user', 'id', '=', $user->id);
+            $team = Team::query()
+                ->with(['members:id as member_id,team_id,role', 'user'])
+                ->where('user_id', $user->id)
+                ->first();
+
+            if (! $team) {
+                return Inertia::render('TeamAvailable/NoTeam');
+            }
+
+            return Inertia::render('TeamAvailable/Create', [
+                'assignedTeam' => $team,
+                'defaultDate' => $this->nextAvailableDate($team),
+                'minimumDate' => today()->addDay()->toDateString(),
+                'isRegularUser' => true,
+            ]);
         }
-        $teams = $teams->get()->pluck('name', 'id');
 
         return Inertia::render('TeamAvailable/Create', [
-            'teams' => $teams,
+            'teams' => Team::query()->pluck('name', 'id'),
+            'minimumDate' => today()->toDateString(),
+            'isRegularUser' => false,
         ]);
     }
 
     public function getTeamDetails(Request $request): JsonResponse
     {
         $teamId = $request->get('team_id');
-        $team = Team::query()
+        $teamQuery = Team::query()
             ->with(['members:id as member_id,team_id,role', 'user'])
-            ->find($teamId);
+            ->whereKey($teamId);
+
+        if (! Auth::user()->isAdmin()) {
+            $teamQuery->where('user_id', Auth::id());
+        }
+
+        $team = $teamQuery->firstOrFail();
 
         return response()->json($team);
     }
@@ -98,11 +122,16 @@ class TeamAvailableController extends Controller
             return $teamAvailable;
         });
 
+        if (! Auth::user()->isAdmin()) {
+            return redirect()->route('team_availables')->with('success', 'Availability saved successfully.');
+        }
+
         return redirect()->route('team_available.show', $teamAvailable->id)->with('success', 'Data saved successfully');
     }
 
     public function show(TeamAvailable $teamAvailable): Response
     {
+        $this->ensureCanView($teamAvailable);
         $teamAvailable->load(['team.user', 'members', 'spots']);
 
         return Inertia::render('TeamAvailable/Show', [
@@ -112,16 +141,23 @@ class TeamAvailableController extends Controller
 
     public function edit(TeamAvailable $teamAvailable): Response
     {
+        $this->ensureCanEdit($teamAvailable);
         $teamAvailable->load(['team.user', 'members', 'spots']);
 
         return Inertia::render('TeamAvailable/Create', [
             'is_edit' => true,
             'teamAvailable' => $teamAvailable,
+            'assignedTeam' => Auth::user()->isAdmin() ? null : $teamAvailable->team,
+            'minimumDate' => Auth::user()->isAdmin()
+                ? today()->toDateString()
+                : today()->addDay()->toDateString(),
+            'isRegularUser' => ! Auth::user()->isAdmin(),
         ]);
     }
 
     public function update(TeamAvailable $teamAvailable, TeamAvailableRequest $request): RedirectResponse
     {
+        $this->ensureCanEdit($teamAvailable);
         $inputs = $request->validated();
         $submittedMembers = $inputs['members'];
         unset($inputs['members']);
@@ -162,6 +198,8 @@ class TeamAvailableController extends Controller
 
     public function delete(TeamAvailable $teamAvailable): RedirectResponse
     {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
         try {
             $teamAvailable->delete();
 
@@ -180,6 +218,7 @@ class TeamAvailableController extends Controller
 
     public function spotsItemSave(CreateSpotsItemRequest $request)
     {
+        abort_unless(Auth::user()->isAdmin(), 403);
         $inputs = $request->validated();
         $spots = $inputs['spots'];
         $now = now();
@@ -224,5 +263,44 @@ class TeamAvailableController extends Controller
         }
 
         return redirect()->route('team_availables')->with('success', 'Data saved successfully');
+    }
+
+    private function nextAvailableDate(Team $team): string
+    {
+        $candidate = today()->addDay();
+        $bookedDates = TeamAvailable::query()
+            ->where('team_id', $team->id)
+            ->whereDate('date', '>=', $candidate)
+            ->pluck('date')
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->flip();
+
+        while ($bookedDates->has($candidate->toDateString())) {
+            $candidate->addDay();
+        }
+
+        return $candidate->toDateString();
+    }
+
+    private function ensureCanView(TeamAvailable $teamAvailable): void
+    {
+        if (Auth::user()->isAdmin()) {
+            return;
+        }
+
+        abort_unless(
+            $teamAvailable->team()->where('user_id', Auth::id())->exists(),
+            403
+        );
+    }
+
+    private function ensureCanEdit(TeamAvailable $teamAvailable): void
+    {
+        if (Auth::user()->isAdmin()) {
+            return;
+        }
+
+        $this->ensureCanView($teamAvailable);
+        abort_unless(Carbon::parse($teamAvailable->date)->isAfter(today()), 403);
     }
 }

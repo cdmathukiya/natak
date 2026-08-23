@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Member;
+use App\Models\Team;
 use App\Models\TeamAvailable;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +16,31 @@ class TeamAvailableRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($teamAvailable = $this->route('teamAvailable')) {
+            return $teamAvailable->team()->where('user_id', $user->id)->exists()
+                && Carbon::parse($teamAvailable->date)->isAfter(today());
+        }
+
+        return Team::where('user_id', $user->id)->exists();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->user() && ! $this->user()->isAdmin()) {
+            $this->merge([
+                'team_id' => Team::where('user_id', $this->user()->id)->value('id'),
+            ]);
+        }
     }
 
     /**
@@ -25,9 +51,18 @@ class TeamAvailableRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'team_id' => ['required', 'integer', 'exists:teams,id'],
+            'team_id' => [
+                'required',
+                'integer',
+                Rule::exists(Team::class, 'id')->when(
+                    ! $this->user()->isAdmin(),
+                    fn ($rule) => $rule->where('user_id', $this->user()->id)
+                ),
+            ],
             'date' => [
                 'required',
+                'date_format:Y-m-d',
+                Rule::when(! $this->user()->isAdmin(), ['after:today']),
                 Rule::unique(TeamAvailable::class)->where(function ($query) {
                     $query->where('team_id', $this->team_id);
                 }),
@@ -47,6 +82,8 @@ class TeamAvailableRequest extends FormRequest
             $teamAvailable = $this->route('teamAvailable');
             $rules['date'] = [
                 'required',
+                'date_format:Y-m-d',
+                Rule::when(! $this->user()->isAdmin(), ['after:today']),
                 Rule::unique(TeamAvailable::class)->where(function ($query) {
                     $query->where('team_id', $this->team_id);
                 })->ignore($teamAvailable),
@@ -61,6 +98,7 @@ class TeamAvailableRequest extends FormRequest
         return [
             'members.required' => 'Please add at least one member.',
             'date.unique' => 'The Team Already book for this date.',
+            'date.after' => 'The date must be a future date.',
         ];
     }
 }

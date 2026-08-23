@@ -18,8 +18,8 @@ class ReportController extends Controller
         $teams = Team::query();
         $teams = $teams->get()->pluck('name', 'id');
 
-        $fromDate = '';
-        $toDate = '';
+        $fromDate = today()->addDay()->toDateString();
+        $toDate = $fromDate;
         $user = Auth::user();
 
         if ($request->get('from_date') && $request->get('to_date')) {
@@ -46,6 +46,7 @@ class ReportController extends Controller
         $date = [
             'from_date' => $fromDate,
             'to_date' => $toDate,
+            'team_id' => $request->get('team_id', ''),
         ];
 
         return Inertia::render('Report/TeamReport', [

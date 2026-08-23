@@ -17,7 +17,7 @@
                 </button>
                 <!-- Hamburger Toggle BTN -->
 
-                <Link :href="route('dashboard')" class="lg:hidden">
+                <Link :href="homeUrl" class="lg:hidden">
                     <img class="dark:hidden" src="../../images/logo/logo.svg" alt="Logo" />
                     <img class="hidden dark:block" src="../../images/logo/logo-dark.svg" alt="Logo" />
                 </Link>
@@ -109,6 +109,13 @@ export default {
     },
     components: {
         Link,
+    },
+    computed: {
+        homeUrl() {
+            return this.auth?.user?.role === 'admin'
+                ? route('dashboard')
+                : route('team_available.create');
+        },
     },
     data() {
         return {
