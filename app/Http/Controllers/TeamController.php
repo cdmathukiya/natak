@@ -48,10 +48,7 @@ class TeamController extends Controller
                 'role' => 'HEMENDRA',
             ], [
                 'name' => 'jay',
-                'role' => 'GAURANG',
-            ], [
-                'name' => 'jay',
-                'role' => 'MAHESH',
+                'role' => 'PARAG',
             ], [
                 'name' => 'jay',
                 'role' => 'ARUN',
@@ -60,16 +57,19 @@ class TeamController extends Controller
                 'role' => 'SHAILESH',
             ], [
                 'name' => 'jay',
-                'role' => 'RAVI',
+                'role' => 'PARTH',
             ], [
                 'name' => 'jay',
-                'role' => 'BHAVIN',
+                'role' => 'SURESH',
             ], [
                 'name' => 'jay',
-                'role' => 'DHAVAL',
+                'role' => 'DIGVIJAY',
             ], [
                 'name' => 'jay',
-                'role' => 'PARAG',
+                'role' => 'MAHESH',
+            ], [
+                'name' => 'jay',
+                'role' => 'GAURANG',
             ], [
                 'name' => 'jay',
                 'role' => 'LALIT',
