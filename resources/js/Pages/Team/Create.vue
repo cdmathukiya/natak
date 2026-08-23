@@ -44,72 +44,6 @@
                                 {{ form.errors.user_id }}
                             </p>
                         </div>
-                        <div class="h-px mx-2.5 w-full bg-gray-200 dark:bg-gray-800"></div>
-                        <h2 class="text-xl mx-2.5 font-semibold text-gray-800 dark:text-white/90 w-full">Add Members</h2>
-                        <div class="w-full px-2.5 xl:w-1/6">
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Name<span class="text-error-500">*</span>
-                            </label>
-                            <input type="text" v-model="addMember.name" placeholder="Enter Name" min="1" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                            <p v-if="addMember.errors?.name" class="text-theme-xs text-error-500 mt-1.5">
-                                {{ addMember.errors.name }}
-                            </p>
-                        </div>
-                        <div class="w-full px-2.5 xl:w-1/6">
-                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                Role<span class="text-error-500">*</span>
-                            </label>
-                            <input type="text" v-model="addMember.role" placeholder="Enter Role" min="1" class="dark:bg-dark-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                            <p v-if="addMember.errors?.role" class="text-theme-xs text-error-500 mt-1.5">
-                                {{ addMember.errors.role }}
-                            </p>
-                        </div>
-                        <div class="w-full px-2.5 xl:w-1/6 flex items-end justify-center">
-                            <button type="button" @click="add_Member" class="w-full gap-2 p-3 text-sm font-medium text-white transition-colors rounded-lg bg-brand-500 hover:bg-brand-600">
-                                Add
-                            </button>
-                        </div>
-                        <div class="h-px mx-2.5 w-full bg-gray-200 dark:bg-gray-800"></div>
-                        <table class="min-w-full">
-                            <thead>
-                                <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Name</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(member, index) in form.members" class="border-t border-gray-100 dark:border-white/[0.05]">
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05] w-1/11">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            {{ index + 1 }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            <input type="text" v-model="member.name" placeholder="Enter name" class="dark:bg-dark-900 h-8 w-full rounded-lg border border-gray-300 bg-transparent px-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                                        </p>
-                                        <p v-if="form.errors?.[`members.${index}.name`]" class="text-theme-xs text-error-500 mt-1.5">
-                                            {{ form.errors?.[`members.${index}.name`] }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            <input type="text" v-model="member.role" placeholder="Enter role" class="dark:bg-dark-900 h-8 w-full rounded-lg border border-gray-300 bg-transparent px-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                                        </p>
-                                        <p v-if="form.errors?.[`members.${index}.role`]" class="text-theme-xs text-error-500 mt-1.5">
-                                            {{ form.errors?.[`members.${index}.role`] }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <button @click.prevent="deleteMember(index)" type="button" class="text-2xl text-gray-500 hover:text-error-500 dark:text-gray-400 dark:hover:text-error-500 mx-1">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
                         <div class="w-full px-2.5">
                             <p v-if="form.errors && Object.values(form?.errors).length >= 0" class="text-error-500 mt-1.5">
                                 {{ Object.values(form.errors)[0] }}
@@ -126,41 +60,24 @@
             </div>
         </div>
     </div>
-    <DeleteAlert
-        v-if="isDeleted"
-        @confirmDelete="deleteMemberConfirmed"
-        @cancelDelete="cancelDelete"
-        :title="'Material Delete'"
-        :message="'Are you sure you want to delete this record?'"
-    />
 </template>
 
 <script>
 import { Head, router } from "@inertiajs/vue3";
 import Layout from "@/Layout/MainLayout.vue";
 import Breadcrum from "@/Components/Breadcrum.vue";
-import DeleteAlert from "../../Components/DeleteAlert.vue";
 
 export default {
     layout: Layout,
     props: {
         team: Object,
         users: Object,
-        members: Object,
     },
     components: {
         Head,
         Breadcrum,
-        DeleteAlert,
     },
     data() {
-        var members = [];
-        if (this.team) {
-            members = this.team?.members ?? [];
-        } else {
-            members = this.members;
-        }
-
         return {
             breadcrum: {
                 currentPage: 'Team',
@@ -171,15 +88,7 @@ export default {
                 name: this.team?.name ?? '',
                 kendra: this.team?.kendra ?? '',
                 user_id: this.team?.user_id ?? '',
-                members: members,
             },
-            addMember: {
-                name: "",
-                role: "",
-                errors: {},
-            },
-            isDeleted: false,
-            memberIndex: null,
         }
     },
     methods : {
@@ -198,42 +107,6 @@ export default {
                     console.log(this.form);
                 },
             });
-        },
-        add_Member() {
-            if (!this.addMember.name) {
-                this.addMember.errors.name = 'The Name is required.';
-                return;
-            } else {
-                this.addMember.errors.name = '';
-            }
-
-            if (!this.addMember.role) {
-                this.addMember.errors.role = 'The Role is required.';
-                return;
-            } else {
-                this.addMember.errors.role = '';
-            }
-
-            this.form.members.push(this.addMember);
-
-            this.addMember = {
-                name: '',
-                role: '',
-                errors: {},
-            }
-        },
-        deleteMember(index) {
-            this.isDeleted = true;
-            this.memberIndex = index;
-        },
-        deleteMemberConfirmed() {
-            this.form.members.splice(this.memberIndex, 1);
-            this.isDeleted = false;
-            this.memberIndex = null;
-        },
-        cancelDelete() {
-            this.isDeleted = false;
-            this.memberIndex = null;
         },
     }
 }

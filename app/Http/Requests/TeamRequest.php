@@ -27,10 +27,6 @@ class TeamRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'unique:teams'],
             'kendra' => ['required', 'string', 'max:255'],
             'user_id' => ['required', 'numeric', 'unique:teams,user_id'],
-            'members' => ['required', 'array'],
-            'members.*' => ['required', 'array'],
-            'members.*.name' => ['required', 'string', 'max:255'],
-            'members.*.role' => ['required', 'string', 'max:255'],
         ];
 
         if (in_array($this->method(), ['PUT', 'PATCH'])) {
@@ -47,18 +43,9 @@ class TeamRequest extends FormRequest
         return $rules;
     }
 
-    public function attributes()
-    {
-        return [
-            'members.*.name' => 'Name',
-            'members.*.role' => 'Role',
-        ];
-    }
-
     public function messages()
     {
         return [
-            'members.required' => 'Please add at least one member.',
             'user_id.unique' => 'User already assigned to other team.',
         ];
     }

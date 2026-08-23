@@ -75,7 +75,7 @@ class TeamAvailableController extends Controller
     {
         $teamId = $request->get('team_id');
         $team = Team::query()
-            ->with(['members:id as member_id,team_id,name,role', 'user'])
+            ->with(['members:id as member_id,team_id,role', 'user'])
             ->find($teamId);
 
         return response()->json($team);
@@ -84,20 +84,19 @@ class TeamAvailableController extends Controller
     public function save(TeamAvailableRequest $request): RedirectResponse
     {
         $inputs = $request->validated();
-        $members = $inputs['members'];
+        $submittedMembers = $inputs['members'];
         unset($inputs['members']);
-        $teamAvailable = TeamAvailable::create($inputs);
 
-        foreach ($members as $key => $value) {
-            $members[$key]['team_available_id'] = $teamAvailable->id;
-            $members[$key]['created_at'] = now();
-            $members[$key]['updated_at'] = now();
-            if (! isset($members[$key]['is_available'])) {
-                $members[$key]['is_available'] = false;
-            }
-        }
+        $teamAvailable = DB::transaction(function () use ($inputs, $submittedMembers) {
+            $teamAvailable = TeamAvailable::create($inputs);
+            $team = Team::with('members:id,team_id,role')->findOrFail($inputs['team_id']);
 
-        TeamAvailableMember::insert($members);
+            TeamAvailableMember::insert(
+                $this->availabilityRows($team, $teamAvailable->id, $submittedMembers)
+            );
+
+            return $teamAvailable;
+        });
 
         return redirect()->route('team_available.show', $teamAvailable->id)->with('success', 'Data saved successfully');
     }
@@ -124,24 +123,41 @@ class TeamAvailableController extends Controller
     public function update(TeamAvailable $teamAvailable, TeamAvailableRequest $request): RedirectResponse
     {
         $inputs = $request->validated();
-        $members = $inputs['members'];
+        $submittedMembers = $inputs['members'];
         unset($inputs['members']);
 
-        $teamAvailable->update($inputs);
+        DB::transaction(function () use ($teamAvailable, $inputs, $submittedMembers) {
+            $teamAvailable->update($inputs);
+            $team = Team::with('members:id,team_id,role')->findOrFail($inputs['team_id']);
 
-        TeamAvailableMember::where('team_available_id', $teamAvailable->id)->delete();
-
-        foreach ($members as $key => $member) {
-            $members[$key]['team_available_id'] = $teamAvailable->id;
-            $members[$key]['updated_at'] = now();
-            if (! isset($members[$key]['is_available'])) {
-                $members[$key]['is_available'] = false;
-            }
-        }
-
-        TeamAvailableMember::insert($members);
+            TeamAvailableMember::where('team_available_id', $teamAvailable->id)->delete();
+            TeamAvailableMember::insert(
+                $this->availabilityRows($team, $teamAvailable->id, $submittedMembers)
+            );
+        });
 
         return redirect()->route('team_availables')->with('success', 'Date update successfully.');
+    }
+
+    private function availabilityRows(Team $team, int $teamAvailableId, array $submittedMembers): array
+    {
+        $availabilityByMember = collect($submittedMembers)->keyBy('member_id');
+        $now = now();
+
+        return $team->members->map(function ($member) use ($availabilityByMember, $teamAvailableId, $now) {
+            $submitted = $availabilityByMember->get($member->id, []);
+
+            return [
+                'team_available_id' => $teamAvailableId,
+                'member_id' => $member->id,
+                // Kept internally for compatibility with the existing database schema.
+                'name' => $member->role,
+                'role' => $member->role,
+                'is_available' => (bool) ($submitted['is_available'] ?? false),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        })->all();
     }
 
     public function delete(TeamAvailable $teamAvailable): RedirectResponse

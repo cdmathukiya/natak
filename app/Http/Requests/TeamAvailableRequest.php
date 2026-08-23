@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Member;
 use App\Models\TeamAvailable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,18 +25,21 @@ class TeamAvailableRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'team_id' => ['required', 'numeric'],
+            'team_id' => ['required', 'integer', 'exists:teams,id'],
             'date' => [
                 'required',
                 Rule::unique(TeamAvailable::class)->where(function ($query) {
                     $query->where('team_id', $this->team_id);
                 }),
             ],
-            'members' => ['required', 'array'],
+            'members' => ['required', 'array', 'size:'.count(Member::DEFAULT_ROLES)],
             'members.*' => ['required', 'array'],
-            'members.*.member_id' => ['required', 'integer', 'exists:members,id'],
-            'members.*.name' => ['required', 'string', 'max:255'],
-            'members.*.role' => ['required', 'string', 'max:255'],
+            'members.*.member_id' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists(Member::class, 'id')->where('team_id', $this->integer('team_id')),
+            ],
             'members.*.is_available' => ['boolean'],
         ];
 

@@ -36,7 +36,6 @@
                             <thead>
                                 <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No.</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Name</th>
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Available</th>
                                 </tr>
@@ -47,11 +46,6 @@
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
                                         <p class="text-gray-700 dark:text-white">
                                             {{ index + 1 }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 dark:text-white">
-                                            {{ member.name }}
                                         </p>
                                     </td>
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05]">

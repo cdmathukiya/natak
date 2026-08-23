@@ -47,7 +47,6 @@
                         <table class="min-w-full">
                             <thead>
                                 <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Name</th>
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Available</th>
                                 </tr>
@@ -56,19 +55,8 @@
                                 <tr v-for="(member, index) in form.members" class="border-t border-gray-100 dark:border-white/[0.05]">
                                     <input type="hidden" v-model="member.member_id">
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            <input type="text" v-model="member.name" placeholder="Enter name" class="dark:bg-dark-900 h-8 w-full rounded-lg border border-gray-300 bg-transparent px-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                                        </p>
-                                        <p v-if="form.errors?.[`members.${index}.name`]" class="text-theme-xs text-error-500 mt-1.5">
-                                            {{ form.errors?.[`members.${index}.name`] }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            <input type="text" v-model="member.role" placeholder="Enter role" class="dark:bg-dark-900 h-8 w-full rounded-lg border border-gray-300 bg-transparent px-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800">
-                                        </p>
-                                        <p v-if="form.errors?.[`members.${index}.role`]" class="text-theme-xs text-error-500 mt-1.5">
-                                            {{ form.errors?.[`members.${index}.role`] }}
+                                        <p class="px-2 text-gray-700 text-theme-sm dark:text-gray-400">
+                                            {{ member.role }}
                                         </p>
                                     </td>
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05]">

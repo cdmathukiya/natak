@@ -100,8 +100,7 @@
                             <thead>
                                 <tr class="border-t border-gray-100 dark:border-white/[0.05] text-left">
                                     <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Sr No</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Members Name</th>
-                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Members Role</th>
+                                    <th class="p-1 border border-gray-100 dark:border-white/[0.05] dark:text-gray-300">Role</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -110,11 +109,6 @@
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05] w-1/5">
                                         <p class="text-gray-700 text-theme-sm dark:text-gray-400">
                                             {{ index + 1 }}
-                                        </p>
-                                    </td>
-                                    <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
-                                        <p class="text-gray-700 text-theme-sm dark:text-gray-400">
-                                            {{ member.name }}
                                         </p>
                                     </td>
                                     <td class="p-1 border border-gray-100 dark:border-white/[0.05]">
