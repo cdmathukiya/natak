@@ -1,12 +1,8 @@
-const CACHE_NAME = 'quiz-app-v1';
+const CACHE_NAME = 'natak-app-v3';
 
 const STATIC_ASSETS = [
-    '/',
     '/manifest.json',
-    '/offline.html',
     '/images/icon-light.svg',
-    '/images/icons/icon-192x192.png',
-    '/images/icons/icon-512x512.png',
 ];
 
 // Cache static assets on install
@@ -40,6 +36,13 @@ self.addEventListener('activate', (event) => {
 // Serve from cache or fetch from network
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+
+    // Always request fresh Inertia/HTML pages so old Vite bundles are not
+    // kept alive by a cached navigation response.
+    if (event.request.mode === 'navigate') {
+        event.respondWith(fetch(event.request));
+        return;
+    }
 
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {

@@ -112,7 +112,6 @@ import { Head, router } from "@inertiajs/vue3";
 import Layout from "@/Layout/MainLayout.vue";
 import Breadcrum from "@/Components/Breadcrum.vue";
 import axios from "axios";
-import TeamSpotsItem from "./TeamSpotsItem.vue";
 
 export default {
     layout: Layout,
@@ -124,8 +123,7 @@ export default {
     },
     components: {
         Head,
-        Breadcrum,
-        TeamSpotsItem
+        Breadcrum
     },
     data() {
         return {

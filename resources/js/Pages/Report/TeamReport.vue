@@ -163,7 +163,7 @@
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-span-12" v-if="teamAvailable?.spots?.length > 0">
+                            <div v-if="false" class="col-span-12">
                                 <h2 class="text-xl mx-2.5 font-semibold text-gray-800 dark:text-white/90 w-full my-2">Spots</h2>
                                 <table class="min-w-full">
                                     <thead>

@@ -93,7 +93,6 @@
             </div>
         </div>
     </div>
-    <TeamSpotsItem v-if="teamAvailable?.id" :spots="teamAvailable?.spots"  :team-available-id="teamAvailable?.id" :date="teamAvailable?.date" />
 </template>
 
 <script>
@@ -101,7 +100,6 @@ import { Head, router } from "@inertiajs/vue3";
 import Layout from "@/Layout/MainLayout.vue";
 import Breadcrum from "@/Components/Breadcrum.vue";
 import axios from "axios";
-import TeamSpotsItem from "@/Pages/TeamAvailable/TeamSpotsItem.vue";
 
 export default {
     layout: Layout,
@@ -110,7 +108,6 @@ export default {
         teamAvailable:Object,
     },
     components: {
-        TeamSpotsItem,
         Head,
         Breadcrum,
     },
