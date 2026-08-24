@@ -199,6 +199,28 @@ class AdvanceTeamAvailabilityFlowTest extends TestCase
 
         $this->actingAs($user)->get(route('team_available.edit', $todayAvailability))->assertForbidden();
         $this->actingAs($user)->get(route('team_available.edit', $pastAvailability))->assertForbidden();
+        $this->actingAs($user)->put(route('team_available.update', $todayAvailability), [])->assertForbidden();
+        $this->actingAs($user)->put(route('team_available.update', $pastAvailability), [])->assertForbidden();
+    }
+
+    public function test_same_day_editing_uses_the_india_timezone(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-08-23 20:00:00', 'UTC'));
+        $user = User::factory()->create();
+        $team = $this->createTeamFor($user);
+        $todayAvailability = TeamAvailable::create([
+            'team_id' => $team->id,
+            'date' => '2026-08-24',
+        ]);
+        $futureAvailability = TeamAvailable::create([
+            'team_id' => $team->id,
+            'date' => '2026-08-25',
+        ]);
+
+        $this->assertSame('Asia/Kolkata', config('app.timezone'));
+        $this->assertSame('2026-08-24', today()->toDateString());
+        $this->actingAs($user)->get(route('team_available.edit', $todayAvailability))->assertForbidden();
+        $this->actingAs($user)->get(route('team_available.edit', $futureAvailability))->assertOk();
     }
 
     public function test_admin_create_flow_still_lists_all_teams(): void

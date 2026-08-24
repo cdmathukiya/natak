@@ -24,9 +24,7 @@ class TeamAvailableController extends Controller
     {
         $user = Auth::user();
 
-        $query = TeamAvailable::query()
-            ->select('team_availables.*', DB::raw('CASE WHEN `date` > CURDATE() THEN true ELSE false END AS is_editable'))
-            ->with('team');
+        $query = TeamAvailable::query()->with('team');
 
         if (! $user->isAdmin()) {
             $query->whereRelation('team.user', 'id', '=', $user->id);
@@ -53,6 +51,12 @@ class TeamAvailableController extends Controller
         }
 
         $teamAvailables = $query->latest()->paginate(25)->withQueryString();
+        $teamAvailables->getCollection()->each(function (TeamAvailable $availability) use ($user) {
+            $availability->setAttribute(
+                'is_editable',
+                $user->isAdmin() || Carbon::parse($availability->date)->isAfter(today())
+            );
+        });
 
         return Inertia::render('TeamAvailable/Index', [
             'teamAvailables' => $teamAvailables,
@@ -136,6 +140,8 @@ class TeamAvailableController extends Controller
 
         return Inertia::render('TeamAvailable/Show', [
             'teamAvailable' => $teamAvailable,
+            'canEdit' => Auth::user()->isAdmin()
+                || Carbon::parse($teamAvailable->date)->isAfter(today()),
         ]);
     }
 

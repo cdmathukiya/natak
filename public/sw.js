@@ -1,4 +1,4 @@
-const CACHE_NAME = 'natak-app-v3';
+const CACHE_NAME = 'natak-static-v4';
 
 const STATIC_ASSETS = [
     '/manifest.json',
@@ -33,14 +33,21 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
-// Serve from cache or fetch from network
+// Cache only static files. Pages and data must always come from the server so
+// Inertia navigation never restores stale coordinator, team, or availability data.
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
-    // Always request fresh Inertia/HTML pages so old Vite bundles are not
-    // kept alive by a cached navigation response.
-    if (event.request.mode === 'navigate') {
-        event.respondWith(fetch(event.request));
+    const url = new URL(event.request.url);
+    const isSameOrigin = url.origin === self.location.origin;
+    const isStaticAsset = isSameOrigin && (
+        STATIC_ASSETS.includes(url.pathname) ||
+        url.pathname.startsWith('/build/assets/') ||
+        url.pathname.startsWith('/images/')
+    );
+
+    if (!isStaticAsset) {
+        event.respondWith(fetch(event.request, { cache: 'no-store' }));
         return;
     }
 
@@ -49,16 +56,14 @@ self.addEventListener('fetch', (event) => {
             return (
                 cachedResponse ||
                 fetch(event.request).then((networkResponse) => {
-                    // Runtime cache new requests (like hashed Vite assets)
                     return caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, networkResponse.clone());
+                        if (networkResponse.ok) {
+                            cache.put(event.request, networkResponse.clone());
+                        }
                         return networkResponse;
                     });
                 })
             );
-        }).catch(() => {
-            // Optional fallback page if offline
-            return caches.match('/offline.html');
         })
     );
 });
